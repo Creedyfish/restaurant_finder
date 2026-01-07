@@ -22,7 +22,7 @@ const iconSchema = z.object({
 })
 
 const categorySchema = z.object({
-  id: z.number(),
+  id: z.string(), // CHANGED: was z.number(), now z.string() (BSON ID)
   name: z.string(),
   short_name: z.string().optional(),
   plural_name: z.string().optional(),
@@ -56,25 +56,29 @@ const geocodeSchema = z.object({
 })
 
 const fsqPlaceSchema = z.object({
-  fsq_id: z.string(),
+  fsq_place_id: z.string(), // CHANGED: was fsq_id, now fsq_place_id
   name: z.string(),
   description: z.string().optional(),
   distance: z.number().optional(),
   popularity: z.number().optional(),
   price: z.number().min(1).max(4).optional(),
   rating: z.number().min(0).max(10).optional(),
-  verified: z.boolean().optional(),
+  verified: z.boolean().optional(), // DEPRECATED but keeping for backwards compatibility
   website: z.string().url().optional(),
   email: z.string().optional(),
   tel: z.string().optional(),
-  fax: z.string().optional(),
+  fax: z.string().optional(), // DEPRECATED but keeping for backwards compatibility
   link: z.string().url().optional(),
   store_id: z.string().optional(),
   date_closed: z.string().optional(),
-  closed_bucket: z.string().optional(),
+  closed_bucket: z.string().optional(), // DEPRECATED but keeping for backwards compatibility
   venue_reality_bucket: z.string().optional(),
-  timezone: z.string().optional(),
+  timezone: z.string().optional(), // DEPRECATED but keeping for backwards compatibility
   tastes: z.array(z.string()).optional(),
+
+  // NEW: Direct latitude/longitude at top level (in addition to geocodes)
+  latitude: z.number().optional(),
+  longitude: z.number().optional(),
 
   location: z.object({
     address: z.string().optional(),
@@ -92,6 +96,14 @@ const fsqPlaceSchema = z.object({
     census_block: z.string().nullable().optional(),
     neighborhood: z.array(z.string()).optional(),
   }),
+
+  // NEW: Extended location object
+  extended_location: z
+    .object({
+      dma: z.string().optional(),
+      census_block: z.string().optional(),
+    })
+    .optional(),
 
   categories: z.array(categorySchema),
 
@@ -175,6 +187,7 @@ const fsqPlaceSchema = z.object({
     )
     .optional(),
 
+  // Support both old "features" and new "attributes" naming
   features: z
     .object({
       payment: z
@@ -268,21 +281,30 @@ const fsqPlaceSchema = z.object({
       attributes: z.record(z.string()).optional(),
     })
     .optional(),
+
+  // NEW: Support "attributes" as top-level field (replaces "features" in new API)
+  attributes: z.record(z.any()).optional(),
 })
 
 export const fsqApiResponseSchema = z.object({
   results: z.array(fsqPlaceSchema),
-  context: z.object({
-    geo_bounds: z.object({
-      circle: z.object({
-        center: z.object({
-          latitude: z.number(),
-          longitude: z.number(),
-        }),
-        radius: z.number(),
-      }),
-    }),
-  }),
+  context: z
+    .object({
+      geo_bounds: z
+        .object({
+          circle: z
+            .object({
+              center: z.object({
+                latitude: z.number(),
+                longitude: z.number(),
+              }),
+              radius: z.number(),
+            })
+            .optional(),
+        })
+        .optional(),
+    })
+    .optional(),
 })
 
 export type FsqPlaceResponse = z.infer<typeof fsqPlaceSchema>

@@ -48,5 +48,6 @@ export function buildFsqParams(parsed: OpenAIResponse['parameters']) {
     'fsq_id,hours,rating,price,name,location,categories,photos',
   )
   params.append('limit', '10')
+  console.log('Foursquare Params:', params.toString())
   return params
 }
