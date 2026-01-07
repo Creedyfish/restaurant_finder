@@ -45,8 +45,9 @@ export function buildFsqParams(parsed: OpenAIResponse['parameters']) {
   if (parsed.sort) params.append('sort', parsed.sort)
   params.append(
     'fields',
-    'fsq_id,hours,rating,price,name,location,categories,photos',
+    'fsq_place_id,hours,rating,price,name,location,categories,photos',
   )
   params.append('limit', '10')
+  console.log('Foursquare Params:', params.toString())
   return params
 }

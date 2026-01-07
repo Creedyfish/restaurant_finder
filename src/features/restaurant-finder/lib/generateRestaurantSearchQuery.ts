@@ -49,7 +49,7 @@ export const generateRestaurantSearchQuery = async ({
     }
     throw error
   }
-
+  console.log('API Response Data:', responseData)
   return {
     results: responseData.results,
     nextCursor: responseData.nextCursor,

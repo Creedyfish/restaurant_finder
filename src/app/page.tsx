@@ -114,7 +114,8 @@ export default function Home() {
                   (restaurant: FsqPlaceResponse, index: number) => (
                     <RestaurantCard
                       key={
-                        restaurant.fsq_id || `restaurant-${pageIndex}-${index}`
+                        restaurant.fsq_place_id ||
+                        `restaurant-${pageIndex}-${index}`
                       }
                       keyword={data.pages[0]?.params.parameters.query}
                       restaurant={restaurant}
